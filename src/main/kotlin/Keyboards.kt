@@ -133,9 +133,18 @@ object Keyboards {
         // Остальные поля (номер телефона, стаж...)
         buttons += listOf(
             InlineKeyboardButton.CallbackData("Номер телефона: ${worker.phoneNumber ?: ""}", "edit_phone:${worker.number}"),
-            InlineKeyboardButton.CallbackData("Стаж: ${worker.experience ?: 0}", "edit_experience:${worker.number}")
         )
-
+        if (activeField == "phone") {
+            buttons += listOf(
+                InlineKeyboardButton.CallbackData("Сменить номер", "edit_phone_change:${worker.number}")
+            )
+            buttons += listOf(
+                InlineKeyboardButton.CallbackData("Отправить сообщением для копирования", "send_phone_msg:${worker.number}")
+            )
+        }
+//        buttons += listOf(
+//            InlineKeyboardButton.CallbackData("Стаж: ${worker.experience ?: 0}", "edit_experience:${worker.number}")
+//        )
         // Полномочия — по одному полю, с подменю для разрешить/запретить
         buttons += listOf(
             InlineKeyboardButton.CallbackData("Полномочие 1: ${if (worker.permission1) "разрешено" else "запрещено"}", "edit_permission1:${worker.number}")

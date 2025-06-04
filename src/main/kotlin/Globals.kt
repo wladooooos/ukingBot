@@ -48,11 +48,26 @@ data class Worker(
 //Вид графика для работника
 enum class ScheduleType(val label: String) {
     TWO_TWO("2/2"),
-    THREE_THREE("3/3"),
     FIVE_TWO("5/2"),
     SIX_ONE("6/1"),
-    FLEXIBLE("Свободный график"),
-    CUSTOM("Ввести другой график");
+    ONE_ONE("1/1"),
+    THREE_THREE("3/3"),
+    TWO_ONE("2/1"),
+    THREE_ONE("3/1"),
+    TWO_THREE("2/3"),
+    FOUR_TWO("4/2"),
+    FOUR_THREE("4/3"),
+    FOUR_FOUR("4/4"),
+    FIVE_FIVE("5/5"),
+    SIX_SIX("6/6"),
+    SEVEN_SEVEN("7/7"),
+    TWO_FOUR("2/4"),
+    FOUR_ONE("4/1"),
+    THREE_TWO("3/2"),
+    ONE_TWO("1/6"),
+    TWO_SIX("2/5"),
+    THREE_FOUR("3/4"),
+    SEVEN_ZERO("7/0");
 
     companion object {
         fun fromLabel(label: String): ScheduleType? =

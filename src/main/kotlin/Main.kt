@@ -266,6 +266,47 @@ fun main() {
                             activeField = activeField
                         )
                     }
+                    data.startsWith("edit_phone:") -> {
+                        val number = data.removePrefix("edit_phone:").toIntOrNull() ?: return@callbackQuery
+                        val activeField = toggleActiveField(chatId, number, "phone")
+                        showWorkerEditMenu(chatId, number, "generalStaff", activeField = activeField)
+                    }
+                    // Сменить номер телефона
+                    data.startsWith("edit_phone_change:") -> {
+                        val number = data.removePrefix("edit_phone_change:").toIntOrNull() ?: return@callbackQuery
+                        val msgId = callbackQuery.message?.messageId ?: return@callbackQuery
+
+                        // Устанавливаем, что теперь ждём ввода нового номера
+                        Globals.waitingForFieldInput[chatId] = number to "phone"
+                        println("===> [DEBUG] В waitingForFieldInput теперь: chatId=$chatId, value=${Globals.waitingForFieldInput[chatId]}")
+
+                        // Редактируем то же сообщение: просим ввести номер или нажать «Назад»
+                        bot.editMessageText(
+                            chatId = ChatId.fromId(chatId),
+                            messageId = msgId,
+                            text = "Введите новый номер телефона или нажмите «Назад» для отмены.",
+                            replyMarkup = InlineKeyboardMarkup.create(
+                                listOf(
+                                    listOf(InlineKeyboardButton.CallbackData("⬅️ Назад", "generalStaffInfo:$number"))
+                                )
+                            )
+                        )
+                    }
+
+                    data.startsWith("send_phone_msg:") -> {
+                        val number = data.removePrefix("send_phone_msg:").toIntOrNull() ?: return@callbackQuery
+                        val worker = Globals.workers[number] ?: return@callbackQuery
+
+                        // 1) отправляем отдельным сообщением от бота: текущий номер телефона
+                        GlobalScope.launch {
+                            TelegramMessageService.updateOrSendMessage(
+                                chatId = chatId,
+                                text = "Текущий номер телефона: ${worker.phoneNumber ?: "(не задан)"}"
+                                // replyMarkup не нужен, оставляем null
+                            )
+                        }
+                        // 2) не меняем / не удаляем основное меню — ничего не делаем с messageId
+                    }
 
                     data.startsWith("generalStaffInfo:") -> {
                         // Очистить editState, если он был (чтобы не ждать левый ввод)
