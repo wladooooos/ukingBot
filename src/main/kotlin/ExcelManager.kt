@@ -7,32 +7,31 @@ import java.io.FileOutputStream
 class ExcelManager(private val filePath: String) {
 
     private val file = File(filePath)
-    private val logger = LoggerFactory.getLogger(ExcelManager::class.java)
 
     // Функция-обёртка для работы с Workbook. Автоматически создаёт, передаёт в block и закрывает Workbook.
     fun <T> useWorkbook(block: (Workbook) -> T): T {
-        logger.info("Обёртка работы с Workbook [ExcelManager.kt] {useWorkbook}")
+        DebugLogger.log(3, "ExcelManager.kt", "useWorkbook", "Обёртка работы с Workbook")
         val start = System.currentTimeMillis()
         try {
             if (!file.exists()) {
-                logger.error("Файл $filePath не найден [ExcelManager.kt] {useWorkbook}")
+                DebugLogger.log(3, "ExcelManager.kt", "useWorkbook", "Файл $filePath не найден")
                 throw IllegalArgumentException("Файл $filePath не найден")
             }
             val result = WorkbookFactory.create(file).use { workbook ->
                 block(workbook)
             }
             val elapsed = System.currentTimeMillis() - start
-            logger.info("useWorkbook выполнена за $elapsed мс")
+            DebugLogger.log(3, "ExcelManager.kt", "useWorkbook", "useWorkbook выполнена за $elapsed мс")
             return result
         } catch (e: Exception) {
-            logger.error("Ошибка при работе с Workbook [ExcelManager.kt] {useWorkbook}: ${e.message}", e)
+            DebugLogger.log(3, "ExcelManager.kt", "useWorkbook", "Ошибка при работе с Workbook: ${e.message}")
             throw e
         }
     }
 
     // Функция для безопасного сохранения Workbook в файл
     fun safelySaveWorkbook(workbook: Workbook) {
-        logger.info("Безопасное сохранение Workbook [ExcelManager.kt] {safelySaveWorkbook}")
+        DebugLogger.log(3, "ExcelManager.kt", "safelySaveWorkbook", "Безопасное сохранение Workbook")
         val tempFile = File("$filePath.tmp")
         try {
             FileOutputStream(tempFile).use { outputStream ->
@@ -46,7 +45,7 @@ class ExcelManager(private val filePath: String) {
                 throw IllegalStateException("Не удалось переименовать временный файл: ${tempFile.path}")
             }
         } catch (e: Exception) {
-            logger.error("Ошибка безопасного сохранения Excel [ExcelManager.kt] {safelySaveWorkbook}: ${e.message}", e)
+            DebugLogger.log(3, "ExcelManager.kt", "safelySaveWorkbook", "Ошибка безопасного сохранения Excel: ${e.message}")
             tempFile.delete()
             throw e
         }

@@ -5,10 +5,10 @@ import com.github.kotlintelegrambot.entities.keyboard.InlineKeyboardButton
 import org.slf4j.LoggerFactory
 
 object Keyboards {
-    private val logger = LoggerFactory.getLogger(Keyboards::class.java)
+
 
     fun startMenu(): InlineKeyboardMarkup {
-        logger.info("Генерация стартового меню [Keyboards.kt] {startMenu}")
+        DebugLogger.log(6, "Keyboards.kt", "startMenu", "Генерация стартового меню")
         val buttons = listOf(
             listOf(InlineKeyboardButton.CallbackData("Кнопка 1", "verbs1")),
             listOf(InlineKeyboardButton.CallbackData("Глаголы 2", "verbs2")),
@@ -23,7 +23,7 @@ object Keyboards {
     }
 
     fun generalKeyboards(): InlineKeyboardMarkup {
-        logger.info("Генерация generalKeyboards [Keyboards.kt] {generalKeyboards}")
+        DebugLogger.log(6, "Keyboards.kt", "generalKeyboards", "Генерация generalKeyboards")
         val buttons = listOf(
             listOf(InlineKeyboardButton.CallbackData("События", "generalEvents")),
             listOf(InlineKeyboardButton.CallbackData("Персонал", "generalStaff")),
@@ -71,10 +71,10 @@ object Keyboards {
         )
         if (activeField == "workdayStart") {
             buttons += listOf(
-                InlineKeyboardButton.CallbackData("- ч.", "workdayStart_minus_hour:${worker.number}"),
                 InlineKeyboardButton.CallbackData("- мин", "workdayStart_minus_min:${worker.number}"),
-                InlineKeyboardButton.CallbackData("+ ч.", "workdayStart_plus_hour:${worker.number}"),
-                InlineKeyboardButton.CallbackData("+ мин", "workdayStart_plus_min:${worker.number}")
+                InlineKeyboardButton.CallbackData("+ мин", "workdayStart_plus_min:${worker.number}"),
+                InlineKeyboardButton.CallbackData("- ч.", "workdayStart_minus_hour:${worker.number}"),
+                InlineKeyboardButton.CallbackData("+ ч.", "workdayStart_plus_hour:${worker.number}")
             )
         }
 
@@ -84,10 +84,11 @@ object Keyboards {
         )
         if (activeField == "workdayEnd") {
             buttons += listOf(
-                InlineKeyboardButton.CallbackData("- ч.", "workdayEnd_minus_hour:${worker.number}"),
                 InlineKeyboardButton.CallbackData("- мин", "workdayEnd_minus_min:${worker.number}"),
-                InlineKeyboardButton.CallbackData("+ ч.", "workdayEnd_plus_hour:${worker.number}"),
-                InlineKeyboardButton.CallbackData("+ мин", "workdayEnd_plus_min:${worker.number}")
+                InlineKeyboardButton.CallbackData("+ мин", "workdayEnd_plus_min:${worker.number}"),
+                InlineKeyboardButton.CallbackData("- ч.", "workdayEnd_minus_hour:${worker.number}"),
+                InlineKeyboardButton.CallbackData("+ ч.", "workdayEnd_plus_hour:${worker.number}")
+
             )
         }
 
@@ -97,10 +98,10 @@ object Keyboards {
         )
         if (activeField == "lunchStart") {
             buttons += listOf(
-                InlineKeyboardButton.CallbackData("- ч.", "lunchStart_minus_hour:${worker.number}"),
                 InlineKeyboardButton.CallbackData("- мин", "lunchStart_minus_min:${worker.number}"),
-                InlineKeyboardButton.CallbackData("+ ч.", "lunchStart_plus_hour:${worker.number}"),
-                InlineKeyboardButton.CallbackData("+ мин", "lunchStart_plus_min:${worker.number}")
+                InlineKeyboardButton.CallbackData("+ мин", "lunchStart_plus_min:${worker.number}"),
+                InlineKeyboardButton.CallbackData("- ч.", "lunchStart_minus_hour:${worker.number}"),
+                InlineKeyboardButton.CallbackData("+ ч.", "lunchStart_plus_hour:${worker.number}")
             )
         }
 
@@ -110,10 +111,10 @@ object Keyboards {
         )
         if (activeField == "lunchEnd") {
             buttons += listOf(
-                InlineKeyboardButton.CallbackData("- ч.", "lunchEnd_minus_hour:${worker.number}"),
                 InlineKeyboardButton.CallbackData("- мин", "lunchEnd_minus_min:${worker.number}"),
-                InlineKeyboardButton.CallbackData("+ ч.", "lunchEnd_plus_hour:${worker.number}"),
-                InlineKeyboardButton.CallbackData("+ мин", "lunchEnd_plus_min:${worker.number}")
+                InlineKeyboardButton.CallbackData("+ мин", "lunchEnd_plus_min:${worker.number}"),
+                InlineKeyboardButton.CallbackData("- ч.", "lunchEnd_minus_hour:${worker.number}"),
+                InlineKeyboardButton.CallbackData("+ ч.", "lunchEnd_plus_hour:${worker.number}")
             )
         }
 
@@ -123,16 +124,17 @@ object Keyboards {
         )
         if (activeField == "orderDuration") {
             buttons += listOf(
-                InlineKeyboardButton.CallbackData("- ч.", "orderDuration_minus_hour:${worker.number}"),
                 InlineKeyboardButton.CallbackData("- мин", "orderDuration_minus_min:${worker.number}"),
+                InlineKeyboardButton.CallbackData("+ мин", "orderDuration_plus_min:${worker.number}"),
+                InlineKeyboardButton.CallbackData("- ч.", "orderDuration_minus_hour:${worker.number}"),
                 InlineKeyboardButton.CallbackData("+ ч.", "orderDuration_plus_hour:${worker.number}"),
-                InlineKeyboardButton.CallbackData("+ мин", "orderDuration_plus_min:${worker.number}")
             )
         }
 
         // Остальные поля (номер телефона, стаж...)
+        val phoneLabel = if (worker.phoneNumber.isNullOrBlank()) "отсутствует" else worker.phoneNumber
         buttons += listOf(
-            InlineKeyboardButton.CallbackData("Номер телефона: ${worker.phoneNumber ?: ""}", "edit_phone:${worker.number}"),
+            InlineKeyboardButton.CallbackData("Номер телефона: $phoneLabel", "edit_phone:${worker.number}")
         )
         if (activeField == "phone") {
             buttons += listOf(

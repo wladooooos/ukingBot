@@ -10,8 +10,6 @@ import org.apache.poi.ss.usermodel.WorkbookFactory
 import org.slf4j.LoggerFactory
 import java.io.FileOutputStream
 
-private val logger = LoggerFactory.getLogger(Keyboards::class.java)
-
 object TokenManager {
     private val tokensFile = File("tokens.txt")
     private val tokens = ConcurrentHashMap<String, Boolean>() // token -> used
@@ -62,7 +60,7 @@ object TokenManager {
             val row = sheet.getRow(rowIdx)
             val cell = row?.getCell(21) // W
             if (cell != null && cell.toString().trim() == token) {
-                println("повторный переход по ссылке")
+                DebugLogger.log(6, "TokenManager.kt", "addWorkerToCoreIfTokenNotExists", "повторный переход по ссылке")
                 workbook.close()
                 return
             }
@@ -121,7 +119,7 @@ object TokenManager {
         lastName: String?,
         username: String?
     ) {
-        logger.info("addUserToCoreIfTokenNotExists вызвана с token: $token")
+        DebugLogger.log(6, "TokenManager.kt", "addUserToCoreIfTokenNotExists", "addUserToCoreIfTokenNotExists вызвана с token: $token")
         val excelManager = ExcelManager(filePath)
         excelManager.useWorkbook { workbook ->
             val sheet = workbook.getSheet("Мастера")
@@ -143,7 +141,7 @@ object TokenManager {
             val row = sheet.getRow(rowIdx)
             val cell = row?.getCell(21) // W
             if (cell != null && cell.toString().trim() == token) {
-                logger.info("повторный переход по ссылке, токен: $token")
+                DebugLogger.log(6, "TokenManager.kt", "isTokenExists", "повторный переход по ссылке, токен: $token")
                 return true
             }
         }
@@ -198,7 +196,7 @@ object TokenManager {
             val row = sheet.getRow(rowIdx)
             val cell = row?.getCell(11) // L (ID)
             if (cell != null && cell.toString().trim() == userId.toString()) {
-                logger.info("повторный пользователь по ID: $userId")
+                DebugLogger.log(6, "TokenManager.kt", "isUserIdExists", "повторный пользователь по ID: $userId")
                 return true
             }
         }
@@ -213,13 +211,13 @@ object TokenManager {
         // Проверка на токен
         val tokenExists = Globals.workers.values.any { it.token == token }
         if (tokenExists) {
-            println("ОШИБКА: Попытка добавить сотрудника с уже использованным токеном ($token)")
+            DebugLogger.log(6, "TokenManager.kt", "addWorkerByTokenToMemoryOnly", "ОШИБКА: Попытка добавить сотрудника с уже использованным токеном ($token)")
             return
         }
         // Проверка на ID
         val idExists = Globals.workers.values.any { it.id == userId }
         if (idExists) {
-            println("ОШИБКА: Попытка добавить сотрудника с уже существующим id ($userId)")
+            DebugLogger.log(6, "TokenManager.kt", "addWorkerByTokenToMemoryOnly", "ОШИБКА: Попытка добавить сотрудника с уже существующим id ($userId)")
             return
         }
         // Новый номер
@@ -236,7 +234,7 @@ object TokenManager {
             token = token
         )
         Globals.workers[newKey] = worker
-        println("Сотрудник добавлен через ссылку: $worker")
+        DebugLogger.log(6, "TokenManager.kt", "addWorkerByTokenToMemoryOnly", "Сотрудник добавлен через ссылку: $worker")
     }
 
 }

@@ -7,14 +7,13 @@ import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
 import org.slf4j.LoggerFactory
 
-private val logger = LoggerFactory.getLogger(Keyboards::class.java)
 
 object GeneralStaff {
 
     fun callGeneralKeyboardsStaff(chatId: Long, bot: Bot) {
-        logger.info("Вызов меню персонала для chatId=$chatId [GeneralStaff.kt] {callGeneralKeyboardsStaff}")
+        DebugLogger.log(5, "callGeneralKeyboardsStaff.kt", "callGeneralKeyboardsStaff", "Вызов меню персонала для chatId=$chatId")
         GlobalScope.launch {
-            logger.info("Отправка сообщения 'Персонал' для chatId=$chatId [GeneralStaff.kt] {callGeneralKeyboardsStaff}")
+            DebugLogger.log(5, "callGeneralKeyboardsStaff.kt", "callGeneralKeyboardsStaff", "Отправка сообщения 'Персонал' для chatId=$chatId")
             TelegramMessageService.updateOrSendMessage(
                 chatId = chatId,
                 text = "Персонал",
@@ -24,9 +23,9 @@ object GeneralStaff {
     }
 
     fun callGeneralKeyboardAddStaff(chatId: Long, bot: Bot) {
-        logger.info("Вызов меню добавления сотрудника для chatId=$chatId [GeneralStaff.kt] {callGeneralKeyboardAddStaff}")
+        DebugLogger.log(5, "callGeneralKeyboardsStaff.kt", "callGeneralKeyboardAddStaff", "Вызов меню добавления сотрудника для chatId=$chatId")
         GlobalScope.launch {
-            logger.info("Отправка сообщения 'Добавить сотрудника' для chatId=$chatId [GeneralStaff.kt] {callGeneralKeyboardAddStaff}")
+            DebugLogger.log(5, "callGeneralKeyboardsStaff.kt", "callGeneralKeyboardAddStaff", "Отправка сообщения 'Добавить сотрудника' для chatId=$chatId")
             TelegramMessageService.updateOrSendMessage(
                 chatId = chatId,
                 text = """Добавить сотрудника
@@ -39,13 +38,13 @@ object GeneralStaff {
     }
 
     fun generalKeyboardsStaff(): InlineKeyboardMarkup {
-        logger.info("Генерация меню сотрудников [GeneralStaff.kt] {generalKeyboardsStaff}")
+        DebugLogger.log(5, "callGeneralKeyboardsStaff.kt", "generalKeyboardsStaff", "Генерация меню сотрудников")
 
         val staffButtons = Globals.workers.values
             .filter { !it.isFired }
             .sortedBy { it.number }
             .map { worker ->
-                logger.info("Добавление кнопки сотрудника: ${worker.number}. ${worker.name} [GeneralStaff.kt] {generalKeyboardsStaff}")
+                DebugLogger.log(5, "callGeneralKeyboardsStaff.kt", "generalKeyboardsStaff", "Добавление кнопки сотрудника: ${worker.number}. ${worker.name}")
                 listOf(
                     InlineKeyboardButton.CallbackData(
                         "${worker.number}. ${worker.name}",
@@ -60,34 +59,34 @@ object GeneralStaff {
             listOf(InlineKeyboardButton.CallbackData("Назад", "generalMenu"))
         )
 
-        logger.info("Кнопки управления персоналом добавлены [GeneralStaff.kt] {generalKeyboardsStaff}")
+        DebugLogger.log(5, "callGeneralKeyboardsStaff.kt", "generalKeyboardsStaff", "Кнопки управления персоналом добавлены")
 
         val buttons = staffButtons + manageButtons
 
-        logger.info("Меню сотрудников собрано и возвращается [GeneralStaff.kt] {generalKeyboardsStaff}")
+        DebugLogger.log(5, "callGeneralKeyboardsStaff.kt", "generalKeyboardsStaff", "Меню сотрудников собрано и возвращается")
         return InlineKeyboardMarkup.create(buttons)
     }
 
     fun generalKeyboardAddStaff(): InlineKeyboardMarkup {
-        logger.info("Генерация клавиатуры добавления сотрудника [GeneralStaff.kt] {generalKeyboardAddStaff}")
+        DebugLogger.log(5, "callGeneralKeyboardsStaff.kt", "generalKeyboardAddStaff", "Генерация клавиатуры добавления сотрудника")
         val buttons = listOf(
             listOf(InlineKeyboardButton.CallbackData("Добавить через ссылку", "generalAddToURL")),
             listOf(InlineKeyboardButton.CallbackData("Добавить вручную", "generalAddToHand")),
             listOf(InlineKeyboardButton.CallbackData("Назад", "generalStaff"))
         )
-        logger.info("Клавиатура добавления сотрудника сгенерирована [GeneralStaff.kt] {generalKeyboardAddStaff}")
+        DebugLogger.log(5, "callGeneralKeyboardsStaff.kt", "generalKeyboardAddStaff", "Клавиатура добавления сотрудника сгенерирована")
         return InlineKeyboardMarkup.create(buttons)
     }
 
     fun generalHandleAddToURL(chatId: Long, bot: Bot) {
-        logger.info("Генерация токена для нового сотрудника [GeneralStaff.kt] {generalHandleAddToURL}")
+        DebugLogger.log(5, "callGeneralKeyboardsStaff.kt", "generalHandleAddToURL", "Генерация токена для нового сотрудника")
         val token = TokenManager.generateToken()
         val botUsername = "Project0007_bot" // не забудь заменить на актуальное имя своего бота!
         val link = "https://t.me/$botUsername?start=$token"
-        logger.info("Сгенерирована ссылка для регистрации: $link [GeneralStaff.kt] {generalHandleAddToURL}")
+        DebugLogger.log(5, "callGeneralKeyboardsStaff.kt", "generalHandleAddToURL", "Сгенерирована ссылка для регистрации: $link")
 
         GlobalScope.launch {
-            logger.info("Отправка ссылки для регистрации сотрудника в чат chatId=$chatId [GeneralStaff.kt] {generalHandleAddToURL}")
+            DebugLogger.log(5, "callGeneralKeyboardsStaff.kt", "generalHandleAddToURL", "Отправка ссылки для регистрации сотрудника в чат chatId=$chatId")
             TelegramMessageService.updateOrSendMessage(
                 chatId = chatId,
                 text = "Ссылка для регистрации сотрудника:\n$link\n\nПередайте её новому работнику — он появится в системе после перехода по ссылке.",
@@ -103,9 +102,9 @@ object GeneralStaff {
     }
 
     fun generalCallHandleAddToHand(chatId: Long, bot: Bot) {
-        logger.info("Запрос ручного ввода имени сотрудника в чат chatId=$chatId [GeneralStaff.kt] {generalCallHandleAddToHand}")
+        DebugLogger.log(5, "callGeneralKeyboardsStaff.kt", "generalCallHandleAddToHand", "Запрос ручного ввода имени сотрудника в чат chatId=$chatId")
         GlobalScope.launch {
-            logger.info("Отправка сообщения для ручного добавления сотрудника в чат chatId=$chatId [GeneralStaff.kt] {generalCallHandleAddToHand}")
+            DebugLogger.log(5, "callGeneralKeyboardsStaff.kt", "generalCallHandleAddToHand", "Отправка сообщения для ручного добавления сотрудника в чат chatId=$chatId")
             TelegramMessageService.updateOrSendMessage(
                 chatId = chatId,
                 text = "Введите имя, фамилию, имя и фамилию или ник рабочего.",
@@ -116,12 +115,11 @@ object GeneralStaff {
     }
 
     fun generalKeyboardHandleAddToHand(): InlineKeyboardMarkup {
-        logger.info("Генерация клавиатуры для ручного добавления сотрудника [GeneralStaff.kt] {generalKeyboardHandleAddToHand}")
+        DebugLogger.log(5, "callGeneralKeyboardsStaff.kt", "generalKeyboardHandleAddToHand", "Генерация клавиатуры для ручного добавления сотрудника")
         val buttons = listOf(
             listOf(InlineKeyboardButton.CallbackData("Назад", "generalAddStaff"))
         )
-        logger.info("Клавиатура для ручного добавления сотрудника сгенерирована [GeneralStaff.kt] {generalKeyboardHandleAddToHand}")
+        DebugLogger.log(5, "callGeneralKeyboardsStaff.kt", "generalKeyboardHandleAddToHand", "Клавиатура для ручного добавления сотрудника сгенерирована")
         return InlineKeyboardMarkup.create(buttons)
     }
-
 }

@@ -12,39 +12,41 @@ import com.github.kotlintelegrambot.entities.keyboard.InlineKeyboardButton
 import com.github.kotlintelegrambot.keyboards.Keyboards
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
+import org.apache.poi.ss.usermodel.WorkbookFactory
 import org.slf4j.LoggerFactory
+import java.io.File
 import java.util.concurrent.ConcurrentHashMap
 
 
 val tokenToUserId = ConcurrentHashMap<String, Long>()
-private val logger = LoggerFactory.getLogger("Main")
 
 fun main() {
-
+    DebugLogger.log(1, "Main.kt", "main", "Старт приложения и загрузка конфигурации из Excel")
     val adminsWaitingForManualWorker = mutableSetOf<Long>()
     FileInitializer.initAllFiles()
     FileInitializer.loadWorkersFromCore("core.xlsx")
     FileInitializer.loadClientsFromLeads("leads.xlsx")
     FileInitializer.loadBanListFromExcel("blacklist.xlsx")
     FileInitializer.loadBroadcastsFromExcel("broadcasts.xlsx")
-    logger.info("Инициализация бота [main] {main}")
+    DebugLogger.log(1, "Main.kt", "main", "Инициализация бота")
     val bot = bot {
         token = Config.BOT_TOKEN
         dispatch {
+            DebugLogger.log(1, "Main.kt", "main", "Запускаем опрос")
 
             callbackQuery {
-                logger.info("Вход в обработчик callback-запросов [Main.kt] {callbackQuery}")
+                DebugLogger.log(1, "Main.kt", "main", "Вход в обработчик callback-запросов")
                 val chatId = callbackQuery.message?.chat?.id
                 if (chatId == null) {
-                    logger.error("Ошибка! chatId не найден [Main.kt] {callbackQuery}")
+                    DebugLogger.log(1, "Main.kt", "main", "Ошибка! chatId не найден")
                     return@callbackQuery
                 }
                 val data = callbackQuery.data
                 if (data == null) {
-                    logger.error("Ошибка! callbackQuery.data не найден [Main.kt] {callbackQuery}")
+                    DebugLogger.log(1, "Main.kt", "main", "Ошибка! callbackQuery.data не найден")
                     return@callbackQuery
                 }
-                logger.info("\n\n!!!!!!!!!!!!!!!  $data  !!!!!!!!!!!!!!!")
+                DebugLogger.log(1, "Main.kt", "main", "\n\n!!!!!!!!!!!!!!!  $data  !!!!!!!!!!!!!!!")
                 when {
                     data == "generalMenu" -> commandGeneral(chatId, bot)
                     data == "generalEvents" -> {}
@@ -77,7 +79,7 @@ fun main() {
 
                         // Вот эта строка ОБЯЗАТЕЛЬНО ДОЛЖНА БЫТЬ:
                         Globals.waitingForFieldInput[chatId] = number to "name"
-                        println("===> [DEBUG] В waitingForFieldInput теперь: chatId=$chatId, value=${Globals.waitingForFieldInput[chatId]}")
+                        DebugLogger.log(1, "Main.kt", "main", "===> [DEBUG] В waitingForFieldInput теперь: chatId=$chatId, value=${Globals.waitingForFieldInput[chatId]}")
 
                         bot.editMessageText(
                             chatId = ChatId.fromId(chatId),
@@ -278,7 +280,7 @@ fun main() {
 
                         // Устанавливаем, что теперь ждём ввода нового номера
                         Globals.waitingForFieldInput[chatId] = number to "phone"
-                        println("===> [DEBUG] В waitingForFieldInput теперь: chatId=$chatId, value=${Globals.waitingForFieldInput[chatId]}")
+                        DebugLogger.log(1, "Main.kt", "main", "===> [DEBUG] В waitingForFieldInput теперь: chatId=$chatId, value=${Globals.waitingForFieldInput[chatId]}")
 
                         // Редактируем то же сообщение: просим ввести номер или нажать «Назад»
                         bot.editMessageText(
@@ -340,8 +342,8 @@ fun main() {
                     // Запуск с параметром - токен
                     val token = parts[1]
                     if (TokenManager.useToken(token)) {
-                        println("Пользователь $chatId перешёл по токену $token")
-                        println("Информация о пользователе: chatId=$chatId, username=${message.from?.username}, name=${message.from?.firstName}")
+                        DebugLogger.log(1, "Main.kt", "main", "Пользователь $chatId перешёл по токену $token")
+                        DebugLogger.log(1, "Main.kt", "main", "Информация о пользователе: chatId=$chatId, username=${message.from?.username}, name=${message.from?.firstName}")
 
                         // <--- вот тут добавь вызов функции:
                         TokenManager.addWorkerByTokenToMemoryOnly(
@@ -382,6 +384,7 @@ fun main() {
 
 
             command("start") {
+                DebugLogger.log(1, "Main.kt", "main", "start")
                 val text = message.text ?: ""
                 val parts = text.trim().split(" ")
                 val userToken = if (parts.size > 1) parts[1] else null
@@ -449,20 +452,20 @@ fun main() {
                     adminsWaitingForManualWorker.remove(message.chat.id)
                 }
                 val editState = Globals.waitingForFieldInput[message.chat.id]
-                println("===> [DEBUG] waitingForFieldInput для chatId ${message.chat.id}: $editState")
+                DebugLogger.log(1, "Main.kt", "main", "===> [DEBUG] waitingForFieldInput для chatId ${message.chat.id}: $editState")
                 if (editState != null) {
                     val (workerNumber, field) = editState
-                    println("===> [DEBUG] Извлечено из editState: workerNumber=$workerNumber, field=$field")
+                    DebugLogger.log(1, "Main.kt", "main", "===> [DEBUG] Извлечено из editState: workerNumber=$workerNumber, field=$field")
 
                     if (field == "name") {
                         val worker = Globals.workers[workerNumber]
-                        println("===> [DEBUG] Текущий worker: $worker")
+                        DebugLogger.log(1, "Main.kt", "main", "===> [DEBUG] Текущий worker: $worker")
 
                         if (worker != null && !message.text.isNullOrBlank()) {
                             val newName = message.text!!.trim()
-                            println("===> [DEBUG] Новый текст имени: $newName")
+                            DebugLogger.log(1, "Main.kt", "main", "===> [DEBUG] Новый текст имени: $newName")
                             Globals.workers[workerNumber] = worker.copy(name = newName)
-                            println("===> [DEBUG] worker после обновления: ${Globals.workers[workerNumber]}")
+                            DebugLogger.log(1, "Main.kt", "main", "===> [DEBUG] worker после обновления: ${Globals.workers[workerNumber]}")
 
                             // Показываем меню редактирования
                             TelegramMessageService.updateOrSendMessage(
@@ -476,9 +479,9 @@ fun main() {
                                     currentIndex = Globals.workers.values.sortedBy { it.number }.indexOfFirst { it.number == worker.number }
                                 )
                             )
-                            println("===> [DEBUG] Вызван updateOrSendMessage для workerNumber $workerNumber")
+                            DebugLogger.log(1, "Main.kt", "main", "===> [DEBUG] Вызван updateOrSendMessage для workerNumber $workerNumber")
                         } else {
-                            println("===> [DEBUG] worker == null или текст пустой: worker=$worker, text=${message.text}")
+                            DebugLogger.log(1, "Main.kt", "main", "===> [DEBUG] worker == null или текст пустой: worker=$worker, text=${message.text}")
                         }
 
                         // Удаляем сообщение пользователя
@@ -487,18 +490,18 @@ fun main() {
                                 chatId = ChatId.fromId(message.chat.id),
                                 messageId = message.messageId
                             )
-                            println("===> [DEBUG] Удалено пользовательское сообщение, messageId=${message.messageId}")
+                            DebugLogger.log(1, "Main.kt", "main", "===> [DEBUG] Удалено пользовательское сообщение, messageId=${message.messageId}")
                         } catch (e: Exception) {
-                            println("===> [DEBUG] Ошибка при удалении сообщения: ${e.message}")
+                            DebugLogger.log(1, "Main.kt", "main", "===> [DEBUG] Ошибка при удалении сообщения: ${e.message}")
                         }
 
                         Globals.waitingForFieldInput.remove(message.chat.id)
-                        println("===> [DEBUG] waitingForFieldInput очищен для chatId ${message.chat.id}")
+                        DebugLogger.log(1, "Main.kt", "main", "===> [DEBUG] waitingForFieldInput очищен для chatId ${message.chat.id}")
                     } else {
-                        println("===> [DEBUG] Не совпало поле: field=$field")
+                        DebugLogger.log(1, "Main.kt", "main", "===> [DEBUG] Не совпало поле: field=$field")
                     }
                 } else {
-                    println("===> [DEBUG] editState == null для chatId ${message.chat.id}")
+                    DebugLogger.log(1, "Main.kt", "main", "===> [DEBUG] editState == null для chatId ${message.chat.id}")
                 }
 
             }
@@ -508,7 +511,7 @@ fun main() {
 }
 
 private fun commandGeneral(chatId: Long, bot: Bot) {
-    logger.info("Вход в обработчик команды /start [Main.kt] {commandStart}")
+    DebugLogger.log(1, "Main.kt", "commandGeneral", "Вход в обработчик команды /start")
     GlobalScope.launch {
         TelegramMessageService.updateOrSendMessage(
             chatId = chatId,
@@ -518,8 +521,8 @@ private fun commandGeneral(chatId: Long, bot: Bot) {
     }
 }
 
-private fun callMenu(chatId: Long, bot: Bot) {
-    logger.info("Отправка главного меню [Main.kt] {callMenu}")
+private fun callMenu (chatId: Long, bot: Bot) {
+    DebugLogger.log(1, "Main.kt", "callMenu", "Отправка главного меню")
     GlobalScope.launch {
         TelegramMessageService.updateOrSendMessage(
             chatId = chatId,
@@ -530,77 +533,77 @@ private fun callMenu(chatId: Long, bot: Bot) {
 }
 
 fun consol() {
-    println("======= СПИСОК ВСЕХ РАБОТНИКОВ =======")
+    DebugLogger.log(1, "Main.kt", "consol", "======= СПИСОК ВСЕХ РАБОТНИКОВ =======")
     if (Globals.workers.isEmpty()) {
-        println("Работников нет!")
+        DebugLogger.log(1, "Main.kt", "main", "Работников нет!")
     } else {
         Globals.workers.values.forEach { worker ->
-            println(worker)
+            DebugLogger.log(1, "Main.kt", "main", "$worker")
         }
     }
-    println("======= КОНЕЦ СПИСКА РАБОТНИКОВ =======\n")
+    DebugLogger.log(1, "Main.kt", "consol", "======= КОНЕЦ СПИСКА РАБОТНИКОВ =======\n")
 
-    println("======= СПИСОК ВСЕХ КЛИЕНТОВ =======")
+    DebugLogger.log(1, "Main.kt", "consol", "======= СПИСОК ВСЕХ КЛИЕНТОВ =======")
     if (Globals.clients.isEmpty()) {
-        println("Клиентов нет!")
+        DebugLogger.log(1, "Main.kt", "main", "Клиентов нет!")
     } else {
         Globals.clients.values.forEach { client ->
-            println(client)
+            DebugLogger.log(1, "Main.kt", "main", "$client")
         }
     }
-    println("======= КОНЕЦ СПИСКА КЛИЕНТОВ =======\n")
+    DebugLogger.log(1, "Main.kt", "consol", "======= КОНЕЦ СПИСКА КЛИЕНТОВ =======\n")
 
-    println("======= СПИСОК ВСЕХ УСЛУГ =======")
+    DebugLogger.log(1, "Main.kt", "consol", "======= СПИСОК ВСЕХ УСЛУГ =======")
     if (Globals.services.isEmpty()) {
-        println("Услуг нет!")
+        DebugLogger.log(1, "Main.kt", "main", "Услуг нет!")
     } else {
         Globals.services.values.forEach { service ->
-            println(service)
+            DebugLogger.log(1, "Main.kt", "main", "$service")
         }
     }
-    println("======= КОНЕЦ СПИСКА УСЛУГ =======\n")
+    DebugLogger.log(1, "Main.kt", "consol", "======= КОНЕЦ СПИСКА УСЛУГ =======\n")
 
-    println("======= СПИСОК ВСЕХ В БАНЕ =======")
+    DebugLogger.log(1, "Main.kt", "consol", "======= СПИСОК ВСЕХ В БАНЕ =======")
     if (Globals.ban.isEmpty()) {
-        println("Бан-лист пуст!")
+        DebugLogger.log(1, "Main.kt", "main", "Бан-лист пуст!")
     } else {
         Globals.ban.forEach { (id, name) ->
-            println("ID: $id | Имя: $name")
+            DebugLogger.log(1, "Main.kt", "main", "ID: $id | Имя: $name")
         }
     }
-    println("======= КОНЕЦ СПИСКА БАНА =======\n")
+    DebugLogger.log(1, "Main.kt", "consol", "======= КОНЕЦ СПИСКА БАНА =======\n")
 
-    println("======= СПИСОК ВСЕХ РАССЫЛОК =======")
+    DebugLogger.log(1, "Main.kt", "consol", "======= СПИСОК ВСЕХ РАССЫЛОК =======")
     if (Globals.spam.isEmpty()) {
-        println("Рассылок нет!")
+        DebugLogger.log(1, "Main.kt", "main", "Рассылок нет!")
     } else {
         Globals.spam.forEach { (id, map) ->
-            println("ID: $id | $map")
+            DebugLogger.log(1, "Main.kt", "main", "ID: $id | $map")
         }
     }
-    println("======= КОНЕЦ СПИСКА РАССЫЛОК =======\n")
+    DebugLogger.log(1, "Main.kt", "consol", "======= КОНЕЦ СПИСКА РАССЫЛОК =======\n")
     // Если нужно добавить что-то ещё из Globals — добавь сюда аналогично!
 }
 
 suspend fun updateKeyboard(chatId: Long, bot: Bot, activeField: String? = null) {
-    logger.info("Вход в функцию обновления клавиатуры [Main.kt] {updateKeyboard} для chatId=$chatId, activeField=$activeField")
+    DebugLogger.log(1, "Main.kt", "updateKeyboard", "Вход в функцию обновления клавиатуры для chatId=$chatId, activeField=$activeField")
 
     val state = Globals.staffEditState[chatId]
     if (state == null) {
-        logger.warn("Состояние staffEditState для chatId=$chatId не найдено [Main.kt] {updateKeyboard}")
+        DebugLogger.log(1, "Main.kt", "updateKeyboard", "Состояние staffEditState для chatId=$chatId не найдено")
         return
     }
 
     val worker = Globals.workers[state.workerKey]
     if (worker == null) {
-        logger.warn("Работник с key=${state.workerKey} не найден в Globals.workers [Main.kt] {updateKeyboard}")
+        DebugLogger.log(1, "Main.kt", "updateKeyboard", "Работник с key=${state.workerKey} не найден в Globals.workers")
         return
     }
 
     val allWorkers = Globals.workers.values.sortedBy { it.number }
     val workerIndex = allWorkers.indexOfFirst { it.number == worker.number }
 
-    logger.info("Формирование клавиатуры редактирования для работника #${worker.number} [Main.kt] {updateKeyboard}")
+    DebugLogger.log(1, "Main.kt", "updateKeyboard", "Формирование клавиатуры редактирования для работника #${worker.number}")
 
     TelegramMessageService.updateOrSendMessage(
         chatId = chatId,
@@ -614,38 +617,38 @@ suspend fun updateKeyboard(chatId: Long, bot: Bot, activeField: String? = null) 
         )
     )
 
-    logger.info("Клавиатура успешно отправлена [Main.kt] {updateKeyboard} для chatId=$chatId, workerKey=${state.workerKey}")
+    DebugLogger.log(1, "Main.kt", "updateKeyboard", "Клавиатура успешно отправлена для chatId=$chatId, workerKey=${state.workerKey}")
 }
 
 fun addTimeToString(timeStr: String, hours: Int = 0, minutes: Int = 0): String {
-    logger.info("Вход в функцию изменения времени [Main.kt] {addTimeToString}: timeStr=$timeStr, hours=$hours, minutes=$minutes")
+    DebugLogger.log(1, "Main.kt", "addTimeToString", "Вход в функцию изменения времени: timeStr=$timeStr, hours=$hours, minutes=$minutes")
 
     val parts = timeStr.split(":")
     var hour = parts.getOrNull(0)?.toIntOrNull() ?: 0
     var min = parts.getOrNull(1)?.toIntOrNull() ?: 0
 
-    logger.info("Исходное время: hour=$hour, min=$min [Main.kt] {addTimeToString}")
+    DebugLogger.log(1, "Main.kt", "addTimeToString", "Исходное время: hour=$hour, min=$min")
 
     if (hours != 0) {
         hour = (hour + hours + 24) % 24
-        logger.info("Часы изменены: hour=$hour [Main.kt] {addTimeToString}")
+        DebugLogger.log(1, "Main.kt", "addTimeToString", "Часы изменены: hour=$hour")
     }
     if (minutes != 0) {
         min += minutes
         if (min >= 60) min = 0
         if (min < 0) min = 55
-        logger.info("Минуты изменены: min=$min [Main.kt] {addTimeToString}")
+        DebugLogger.log(1, "Main.kt", "addTimeToString", "Минуты изменены: min=$min")
     }
 
     val result = "%02d:%02d".format(hour, min)
-    logger.info("Результирующее время: $result [Main.kt] {addTimeToString}")
+    DebugLogger.log(1, "Main.kt", "addTimeToString", "Результирующее время: $result")
     return result
 }
 
 fun editTimeField(field: String, chatId: Long, bot: Bot, hours: Int = 0, minutes: Int = 0, workerNumber: Int) {
-    logger.info("Изменение времени [$field] для workerNumber=$workerNumber [Main.kt] {editTimeField}")
+    DebugLogger.log(1, "Main.kt", "editTimeField", "Изменение времени [$field] для workerNumber=$workerNumber ")
     val worker = Globals.workers[workerNumber] ?: run {
-        logger.warn("Работник workerNumber=$workerNumber не найден [Main.kt] {editTimeField}")
+        DebugLogger.log(1, "Main.kt", "editTimeField", "Работник workerNumber=$workerNumber не найден")
         return
     }
     val newTime = when (field) {
@@ -654,7 +657,7 @@ fun editTimeField(field: String, chatId: Long, bot: Bot, hours: Int = 0, minutes
         "lunchStart" -> addTimeToString(worker.lunchStart, hours, minutes)
         "lunchEnd" -> addTimeToString(worker.lunchEnd, hours, minutes)
         else -> {
-            logger.warn("Некорректное поле для изменения времени: $field [Main.kt] {editTimeField}")
+            DebugLogger.log(1, "Main.kt", "editTimeField", "Некорректное поле для изменения времени: $field")
             return
         }
     }
@@ -666,94 +669,94 @@ fun editTimeField(field: String, chatId: Long, bot: Bot, hours: Int = 0, minutes
         else -> worker
     }
     Globals.workers[workerNumber] = newWorker
-    logger.info("Время успешно изменено: $field = $newTime для workerNumber=$workerNumber [Main.kt] {editTimeField}")
+    DebugLogger.log(1, "Main.kt", "editTimeField", "Время успешно изменено: $field = $newTime для workerNumber=$workerNumber")
 
     Globals.staffEditState[chatId] = StaffEditState(workerKey = workerNumber, activeField = field)
-    logger.info("Состояние staffEditState обновлено: workerKey=$workerNumber, activeField=$field [Main.kt] {editTimeField}")
+    DebugLogger.log(1, "Main.kt", "editTimeField", "Состояние staffEditState обновлено: workerKey=$workerNumber, activeField=$field")
 
     GlobalScope.launch {
-        logger.info("Вызов обновления клавиатуры для chatId=$chatId, activeField=$field [Main.kt] {editTimeField}")
+        DebugLogger.log(1, "Main.kt", "editTimeField", "Вызов обновления клавиатуры для chatId=$chatId, activeField=$field")
         updateKeyboard(chatId, bot, activeField = field)
     }
 }
 
 fun editOrderDuration(chatId: Long, bot: Bot, hours: Int = 0, minutes: Int = 0, workerNumber: Int) {
-    logger.info("Изменение времени выполнения заказа для workerNumber=$workerNumber [Main.kt] {editOrderDuration}")
+    DebugLogger.log(1, "Main.kt", "editOrderDuration", "Изменение времени выполнения заказа для workerNumber=$workerNumber")
     val workerKey = workerNumber
     val worker = Globals.workers[workerKey] ?: run {
-        logger.warn("Работник workerNumber=$workerKey не найден [Main.kt] {editOrderDuration}")
+        DebugLogger.log(1, "Main.kt", "editOrderDuration", "Работник workerNumber=$workerKey не найден")
         return
     }
     val newDuration = addTimeToString(worker.orderDuration, hours = hours, minutes = minutes)
     Globals.workers[workerKey] = worker.copy(orderDuration = newDuration)
-    logger.info("Время выполнения заказа обновлено: $newDuration для workerNumber=$workerKey [Main.kt] {editOrderDuration}")
+    DebugLogger.log(1, "Main.kt", "editOrderDuration", "Время выполнения заказа обновлено: $newDuration для workerNumber=$workerKey")
 
     // ВОТ ЭТО ГЛАВНОЕ!!!
     Globals.staffEditState[chatId] = StaffEditState(workerKey = workerKey, activeField = "orderDuration")
     GlobalScope.launch {
-        logger.info("Вызов обновления клавиатуры после изменения времени выполнения заказа для chatId=$chatId [Main.kt] {editOrderDuration}")
+        DebugLogger.log(1, "Main.kt", "editOrderDuration", "Вызов обновления клавиатуры после изменения времени выполнения заказа для chatId=$chatId")
         updateKeyboard(chatId, bot, activeField = "orderDuration")
     }
 }
 
 fun changeSchedule(chatId: Long, bot: Bot, direction: Int, workerNumber: Int) {
-    logger.info("Изменение графика для workerNumber=$workerNumber, direction=$direction [Main.kt] {changeSchedule}")
+    DebugLogger.log(1, "Main.kt", "changeSchedule", "Изменение графика для workerNumber=$workerNumber, direction=$direction")
     val workerKey = workerNumber
     val worker = Globals.workers[workerKey] ?: run {
-        logger.warn("Работник workerNumber=$workerKey не найден [Main.kt] {changeSchedule}")
+        DebugLogger.log(1, "Main.kt", "changeSchedule", "Работник workerNumber=$workerKey не найден")
         return
     }
     val all = ScheduleType.values()
     val idx = all.indexOf(worker.schedule)
     val newIdx = (idx + direction + all.size) % all.size
     Globals.workers[workerKey] = worker.copy(schedule = all[newIdx])
-    logger.info("График обновлен: ${all[newIdx].label} для workerNumber=$workerKey [Main.kt] {changeSchedule}")
+    DebugLogger.log(1, "Main.kt", "changeSchedule", "График обновлен: ${all[newIdx].label} для workerNumber=$workerKey")
 
     // -- ВОТ ЭТА СТРОКА ДОЛЖНА БЫТЬ! --
     Globals.staffEditState[chatId] = StaffEditState(workerKey = workerKey, activeField = "schedule")
 
     GlobalScope.launch {
-        logger.info("Вызов обновления клавиатуры после смены графика для chatId=$chatId [Main.kt] {changeSchedule}")
+        DebugLogger.log(1, "Main.kt", "changeSchedule", "Вызов обновления клавиатуры после смены графика для chatId=$chatId")
         updateKeyboard(chatId, bot, activeField = "schedule")
     }
 }
 
 fun setPermission(chatId: Long, bot: Bot, permissionField: String, value: Boolean, workerNumber: Int) {
-    logger.info("Вход в setPermission [Main.kt] {setPermission} для workerNumber=$workerNumber, permissionField=$permissionField, value=$value")
+    DebugLogger.log(1, "Main.kt", "setPermission", "Вход в setPermission для workerNumber=$workerNumber, permissionField=$permissionField, value=$value")
     val worker = Globals.workers[workerNumber] ?: run {
-        logger.warn("Работник workerNumber=$workerNumber не найден [Main.kt] {setPermission}")
+        DebugLogger.log(1, "Main.kt", "setPermission", "Работник workerNumber=$workerNumber не найден")
         return
     }
     val newWorker = when (permissionField) {
         "permission1" -> worker.copy(permission1 = value)
         else -> {
-            logger.warn("Неизвестное поле полномочий: $permissionField [Main.kt] {setPermission}")
+            DebugLogger.log(1, "Main.kt", "setPermission", "Неизвестное поле полномочий: $permissionField")
             worker
         }
     }
     Globals.workers[workerNumber] = newWorker
-    logger.info("Полномочие $permissionField для workerNumber=$workerNumber установлено в $value [Main.kt] {setPermission}")
+    DebugLogger.log(1, "Main.kt", "setPermission", "Полномочие $permissionField для workerNumber=$workerNumber установлено в $value")
 
     // ГЛАВНОЕ!
     Globals.staffEditState[chatId] = StaffEditState(workerKey = workerNumber, activeField = permissionField)
 
     GlobalScope.launch {
-        logger.info("Вызов обновления клавиатуры после изменения полномочий для chatId=$chatId [Main.kt] {setPermission}")
+        DebugLogger.log(1, "Main.kt", "setPermission", "Вызов обновления клавиатуры после изменения полномочий для chatId=$chatId")
         updateKeyboard(chatId, bot, activeField = permissionField)
     }
 }
 
 fun showWorkerEditMenu(chatId: Long, number: Int, backCallback: String, activeField: String? = null) {
-    logger.info("Вход в showWorkerEditMenu [Main.kt] {showWorkerEditMenu} для workerNumber=$number, backCallback=$backCallback, activeField=$activeField")
+    DebugLogger.log(1, "Main.kt", "showWorkerEditMenu", "Вход в showWorkerEditMenu для workerNumber=$number, backCallback=$backCallback, activeField=$activeField")
     GlobalScope.launch {
         val workers = Globals.workers.values.sortedBy { it.number }
         val index = workers.indexOfFirst { it.number == number }
         if (index == -1) {
-            logger.warn("Работник с number=$number не найден в списке workers [Main.kt] {showWorkerEditMenu}")
+            DebugLogger.log(1, "Main.kt", "showWorkerEditMenu", "Работник с number=$number не найден в списке workers")
             return@launch
         }
         val worker = workers[index]
-        logger.info("Формирование меню редактирования для workerNumber=${worker.number} [Main.kt] {showWorkerEditMenu}")
+        DebugLogger.log(1, "Main.kt", "showWorkerEditMenu", "Формирование меню редактирования для workerNumber=${worker.number}")
         TelegramMessageService.updateOrSendMessage(
             chatId = chatId,
             text = """Сотрудник "${worker.name}" с номером ${worker.number}.
@@ -766,7 +769,7 @@ fun showWorkerEditMenu(chatId: Long, number: Int, backCallback: String, activeFi
                 currentIndex = index
             )
         )
-        logger.info("Меню редактирования отправлено для chatId=$chatId, workerNumber=${worker.number} [Main.kt] {showWorkerEditMenu}")
+        DebugLogger.log(1, "Main.kt", "showWorkerEditMenu", "Меню редактирования отправлено для chatId=$chatId, workerNumber=${worker.number}")
     }
 }
 
@@ -776,4 +779,19 @@ fun toggleActiveField(chatId: Long, workerNumber: Int, field: String): String? {
     val nextActiveField = if (isSame) null else field
     Globals.staffEditState[chatId] = StaffEditState(workerKey = workerNumber, activeField = nextActiveField)
     return nextActiveField
+}
+
+fun printCellA1() {
+    val file = File("1.xlsx")
+    val workbook = WorkbookFactory.create(file.inputStream())
+    val sheet = workbook.getSheetAt(0) // Первый лист
+    val row = sheet.getRow(0)          // Первая строка (нумерация с 0)
+    val cell = row.getCell(0)          // Первая ячейка (A1)
+    DebugLogger.log(1, "Main.kt", "printCellA1", "$cell")
+    DebugLogger.log(1, "Main.kt", "printCellA1", "Маша \\n Таня \\n Вася")
+    val value = cell?.toString() ?: "Пусто"
+
+    DebugLogger.log(1, "Main.kt", "printCellA1", "$value")
+
+    workbook.close()
 }

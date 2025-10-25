@@ -9,7 +9,6 @@ import org.slf4j.LoggerFactory
 import java.time.LocalTime
 
 
-private val logger = LoggerFactory.getLogger("FileInitializer")
 
 object FileInitializer {
     fun initAllFiles() {
@@ -35,11 +34,11 @@ object FileInitializer {
             val filePath = "$outputDir/$fileName"
             val file = File(filePath)
             if (!file.exists()) {
-                logger.info("Создаём файл записей для работника $workerNumber на $year: $filePath")
+                DebugLogger.log(4, "FileInitializer.kt", "createRecordsForAllWorkersIfNotExists", "Создаём файл записей для работника $workerNumber на $year: $filePath")
                 createWorkerFile(file, year, startTime, lunchStart, lunchEnd, endTime, intervalMin)
-                logger.info("Файл $filePath успешно создан")
+                DebugLogger.log(4, "FileInitializer.kt", "createRecordsForAllWorkersIfNotExists", "Файл $filePath успешно создан")
             } else {
-                logger.info("Файл $filePath уже существует, создание не требуется")
+                DebugLogger.log(4, "FileInitializer.kt", "createRecordsForAllWorkersIfNotExists", "Файл $filePath уже существует, создание не требуется")
             }
         }
     }
@@ -57,16 +56,16 @@ object FileInitializer {
                 if (!number.isNullOrEmpty() && fired != "да") {
                     workerRows.add(number to row)
                 } else if (!number.isNullOrEmpty()) {
-                    logger.info("Пропускаем работника №$number — уволен (в core.xlsx, лист 'Мастера', строка ${i + 1})")
+                    DebugLogger.log(4, "FileInitializer.kt", "getWorkerRows", "Пропускаем работника №$number — уволен (в core.xlsx, лист 'Мастера', строка ${i + 1})")
                 }
             }
             wb.close()
             if (workerRows.isEmpty()) {
-                logger.warn("В файле $coreFilePath, лист 'Мастера', не найдено ни одного активного работника! [FileInitializer] {createRecordsForAllWorkersIfNotExists}")
+                DebugLogger.log(4, "FileInitializer.kt", "getWorkerRows", "В файле $coreFilePath, лист 'Мастера', не найдено ни одного активного работника! [FileInitializer] {createRecordsForAllWorkersIfNotExists}")
                 return null
             }
         } else {
-            logger.error("Файл $coreFilePath не найден, создание файлов для работников невозможно")
+            DebugLogger.log(4, "FileInitializer.kt", "getWorkerRows", "Файл $coreFilePath не найден, создание файлов для работников невозможно")
             return null
         }
         return workerRows
@@ -86,7 +85,7 @@ object FileInitializer {
         val intervalMin = parseInterval(intervalStr)
 
         if (startTime == null || endTime == null || intervalMin <= 0) {
-            logger.info("Пропускаем создание файла для работника $workerNumber — некорректное время или интервал")
+            DebugLogger.log(4, "FileInitializer.kt", "shouldCreateRecord", "Пропускаем создание файла для работника $workerNumber — некорректное время или интервал")
             return false
         }
         return true
@@ -218,7 +217,7 @@ object FileInitializer {
         val filePath = Config.CORE_FILE
         val file = File(filePath)
         if (!file.exists()) {
-            logger.info("Файл $filePath не найден, создаём с нужными листами и заголовками [FileInitializer] {createCoreIfNotExists}")
+            DebugLogger.log(4, "FileInitializer.kt", "createCoreIfNotExists", "Файл $filePath не найден, создаём с нужными листами и заголовками [FileInitializer] {createCoreIfNotExists}")
             val workbook = XSSFWorkbook()
 
             // Лист "Услуги"
@@ -227,7 +226,7 @@ object FileInitializer {
             val servicesHeaderRow = servicesSheet.createRow(0)
             servicesHeaders.forEachIndexed { idx, title ->
                 servicesHeaderRow.createCell(idx).setCellValue(title)
-                logger.info("Лист 'Услуги': записан заголовок '$title' в столбец $idx")
+                DebugLogger.log(4, "FileInitializer.kt", "createCoreIfNotExists", "Лист 'Услуги': записан заголовок '$title' в столбец $idx")
             }
 
             // Лист "Мастера"
@@ -240,7 +239,7 @@ object FileInitializer {
             val mastersHeaderRow = mastersSheet.createRow(0)
             mastersHeaders.forEachIndexed { idx, title ->
                 mastersHeaderRow.createCell(idx).setCellValue(title)
-                logger.info("Лист 'Мастера': записан заголовок '$title' в столбец $idx")
+                DebugLogger.log(4, "FileInitializer.kt", "useWorkbook", "Лист 'Мастера': записан заголовок '$title' в столбец $idx")
             }
 
             // Лист "Настройка"
@@ -258,7 +257,7 @@ object FileInitializer {
                 row.createCell(0).setCellValue(title)
                 row.createCell(1).setCellValue(settingsDefaultsB[idx])
                 row.createCell(2).setCellValue(settingsDefaultsC[idx])
-                logger.info("Лист 'Настройка': строка $idx — A: '$title', B: '${settingsDefaultsB[idx]}', C: '${settingsDefaultsC[idx]}'")
+                DebugLogger.log(4, "FileInitializer.kt", "createCoreIfNotExists", "Лист 'Настройка': строка $idx — A: '$title', B: '${settingsDefaultsB[idx]}', C: '${settingsDefaultsC[idx]}'")
             }
 
             // Лист "Залы"
@@ -271,14 +270,14 @@ object FileInitializer {
             val hallsHeaderRow = hallsSheet.createRow(0)
             hallsHeaders.forEachIndexed { idx, title ->
                 hallsHeaderRow.createCell(idx).setCellValue(title)
-                logger.info("Лист 'Залы': записан заголовок '$title' в столбец $idx")
+                DebugLogger.log(4, "FileInitializer.kt", "createCoreIfNotExists", "Лист 'Залы': записан заголовок '$title' в столбец $idx")
             }
 
             FileOutputStream(file).use { out -> workbook.write(out) }
             workbook.close()
-            logger.info("Файл $filePath успешно создан [FileInitializer] {createCoreIfNotExists}")
+            DebugLogger.log(4, "FileInitializer.kt", "createCoreIfNotExists", "Файл $filePath успешно создан [FileInitializer] {createCoreIfNotExists}")
         } else {
-            logger.info("Файл $filePath уже существует, создание не требуется [FileInitializer] {createCoreIfNotExists}")
+            DebugLogger.log(4, "FileInitializer.kt", "createCoreIfNotExists", "Файл $filePath уже существует, создание не требуется [FileInitializer] {createCoreIfNotExists}")
         }
     }
 
@@ -297,7 +296,7 @@ object FileInitializer {
         val filePath = Config.eventsFile(year)
         val file = File(filePath)
         if (!file.exists()) {
-            logger.info("Файл $filePath не найден, создаём 12 листов (01-12) с заголовками по вертикали [FileInitializer] {createEventsForThisYearIfNotExists}")
+            DebugLogger.log(4, "FileInitializer.kt", "createEventsForThisYearIfNotExists", "Файл $filePath не найден, создаём 12 листов (01-12) с заголовками по вертикали [FileInitializer] {createEventsForThisYearIfNotExists}")
             val workbook = XSSFWorkbook()
             val verticalHeaders = listOf("Дата:", "Время:", "Зал:", "Название:", "Цена/место")
             for (month in 1..12) {
@@ -310,9 +309,9 @@ object FileInitializer {
             }
             FileOutputStream(file).use { out -> workbook.write(out) }
             workbook.close()
-            logger.info("Файл $filePath успешно создан [FileInitializer] {createEventsForThisYearIfNotExists}")
+            DebugLogger.log(4, "FileInitializer.kt", "createEventsForThisYearIfNotExists", "Файл $filePath успешно создан [FileInitializer] {createEventsForThisYearIfNotExists}")
         } else {
-            logger.info("Файл $filePath уже существует, создание не требуется [FileInitializer] {createEventsForThisYearIfNotExists}")
+            DebugLogger.log(4, "FileInitializer.kt", "createEventsForThisYearIfNotExists", "Файл $filePath уже существует, создание не требуется [FileInitializer] {createEventsForThisYearIfNotExists}")
         }
     }
 
@@ -320,7 +319,7 @@ object FileInitializer {
     private fun createExcelIfNotExists(filePath: String, headers: List<String>, sheetName: String = "Sheet1") {
         val file = File(filePath)
         if (!file.exists()) {
-            logger.info("Файл $filePath не найден, создаём новый с заголовками: $headers [FileInitializer] {createExcelIfNotExists}")
+            DebugLogger.log(4, "FileInitializer.kt", "createExcelIfNotExists", "Файл $filePath не найден, создаём новый с заголовками: $headers [FileInitializer] {createExcelIfNotExists}")
             val workbook = XSSFWorkbook()
             val sheet = workbook.createSheet(sheetName)
             val headerRow = sheet.createRow(0)
@@ -329,9 +328,9 @@ object FileInitializer {
             }
             FileOutputStream(file).use { out -> workbook.write(out) }
             workbook.close()
-            logger.info("Файл $filePath успешно создан [FileInitializer] {createExcelIfNotExists}")
+            DebugLogger.log(4, "FileInitializer.kt", "createExcelIfNotExists", "Файл $filePath успешно создан [FileInitializer] {createExcelIfNotExists}")
         } else {
-            logger.info("Файл $filePath уже существует, создание не требуется [FileInitializer] {createExcelIfNotExists}")
+            DebugLogger.log(4, "FileInitializer.kt", "createExcelIfNotExists", "Файл $filePath уже существует, создание не требуется [FileInitializer] {createExcelIfNotExists}")
         }
     }
 
@@ -483,6 +482,4 @@ object FileInitializer {
         )
         Globals.workers[newKey] = newWorker        // ключ — Long
     }
-
-
 }

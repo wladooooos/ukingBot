@@ -5,7 +5,7 @@ import com.github.kotlintelegrambot.Bot
 object Config {
     // Токен для подключения к Telegram API
     //const val BOT_TOKEN: String = "7166917752:AAF0q8pmZBAmgUy_qYUMuR1gJBLaD36VSCE" //Project bI
-    const val BOT_TOKEN: String = "7856005284:AAFVvPnRadWhaotjUZOmFyDFgUHhZ0iGsCo" //my_test_bot
+    const val BOT_TOKEN: String = "7840512229:AAGpBencYnabLW0_BJKH4cOPkrwYYyfFeXQ" //https://t.me/myBookingDemo_bot
 
 
     // Путь к файлу таблицы Excel

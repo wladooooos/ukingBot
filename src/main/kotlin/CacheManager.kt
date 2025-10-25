@@ -18,13 +18,11 @@ object CacheManager {
     // Создает корутин-скоп
     private val ioScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
-    private val logger = LoggerFactory.getLogger("CacheManager")
-
     fun collectAndStoreAllUserProgress() {
-        logger.info("Сбор и загрузка прогресса пользователей [CacheManager.kt] {collectAndStoreAllUserProgress}")
+        DebugLogger.log(2, "CacheManager.kt", "collectAndStoreAllUserProgress", "Сбор и загрузка прогресса пользователей")
         val file = File(Config.TABLE_FILE)
         if (!file.exists()) {
-            logger.error("Файл ${Config.TABLE_FILE} не найден")
+            DebugLogger.log(2, "CacheManager.kt", "collectAndStoreAllUserProgress", "Файл ${Config.TABLE_FILE} не найден")
             return
         }
         val excelManager = ExcelManager(Config.TABLE_FILE)
@@ -48,26 +46,26 @@ object CacheManager {
                     }
                 }
             }
-            logger.info("Загрузка прогресса пользователей завершена успешно")
+            DebugLogger.log(2, "CacheManager.kt", "collectAndStoreAllUserProgress", "Загрузка прогресса пользователей завершена успешно")
         } catch (e: Exception) {
-            logger.error("Ошибка при загрузке прогресса пользователей: ${e.message}", e)
+            DebugLogger.log(2, "CacheManager.kt", "collectAndStoreAllUserProgress", "Ошибка при загрузке прогресса пользователей: ${e.message}")
         }
     }
 
     fun flushProgressToFileAsync() {
-        logger.info("Асинхронная запись прогресса в файл [CacheManager.kt] {flushProgressToFileAsync}")
+        DebugLogger.log(2, "CacheManager.kt", "flushProgressToFileAsync", "Асинхронная запись прогресса в файл")
         ioScope.launch {
             try {
                 flushProgressToFile()
-                logger.info("Асинхронная запись прогресса завершена")
+                DebugLogger.log(2, "CacheManager.kt", "flushProgressToFileAsync", "Асинхронная запись прогресса завершена")
             } catch (e: Exception) {
-                logger.error("Ошибка при записи прогресса: ${e.message}", e)
+                DebugLogger.log(2, "CacheManager.kt", "flushProgressToFileAsync", "Ошибка при записи прогресса: ${e.message}")
             }
         }
     }
 
     fun flushProgressToFile() {
-        logger.info("Синхронная запись прогресса в файл [CacheManager.kt] {flushProgressToFile}")
+        DebugLogger.log(2, "CacheManager.kt", "flushProgressToFile", "Синхронная запись прогресса в файл")
         val excelManager = ExcelManager(Config.TABLE_FILE)
         try {
             excelManager.useWorkbook { workbook ->
@@ -76,26 +74,26 @@ object CacheManager {
                 writeBlockProgress(sheet1, users)
                 excelManager.safelySaveWorkbook(workbook)
             }
-            logger.info("Запись прогресса в файл завершена успешно")
+            DebugLogger.log(2, "CacheManager.kt", "flushProgressToFile", "Запись прогресса в файл завершена успешно")
         } catch (e: Exception) {
-            logger.error("Ошибка при записи прогресса в файл: ${e.message}", e)
+            DebugLogger.log(2, "CacheManager.kt", "flushProgressToFile", "Ошибка при записи прогресса в файл: ${e.message}")
             throw e
         }
     }
 
     private fun getOrCreateSheet(workbook: Workbook, name: String): Sheet {
-        logger.info("Получение или создание листа Excel [CacheManager.kt] {getOrCreateSheet}")
+        DebugLogger.log(2, "CacheManager.kt", "getOrCreateSheet", "Получение или создание листа Excel")
         return workbook.getSheet(name) ?: workbook.createSheet(name)
     }
 
     private fun collectUsersWithProgress(): Set<Long> = mutableSetOf<Long>().apply {
-        logger.info("Сбор списка пользователей с прогрессом [CacheManager.kt] {collectUsersWithProgress}")
+        DebugLogger.log(2, "CacheManager.kt", "collectUsersWithProgress", "Сбор списка пользователей с прогрессом")
         addAll(Globals.cellData.keys)
         addAll(Globals.cellData2.keys)
     }
 
     private fun writeBlockProgress(sheet: Sheet, users: Set<Long>) {
-        logger.info("Запись прогресса пользователей в лист [CacheManager.kt] {writeBlockProgress}")
+        DebugLogger.log(2, "CacheManager.kt", "writeBlockProgress", "Запись прогресса пользователей в лист")
         users.forEach { chatId ->
             val row = findOrCreateRow(sheet, chatId)
             Globals.cellData[chatId]?.forEach { (col, v) -> row.getOrCreateCell(col).setCellValue(v.toDouble()) }
@@ -104,7 +102,7 @@ object CacheManager {
     }
 
     private fun findOrCreateRow(sheet: Sheet, chatId: Long): Row {
-        logger.info("Поиск или создание строки пользователя [CacheManager.kt] {findOrCreateRow}")
+        DebugLogger.log(2, "CacheManager.kt", "findOrCreateRow", "Поиск или создание строки пользователя")
         sheet.forEach { row ->
             if (!isRowEmpty(row)) {
                 val c = row.getCell(0)
@@ -118,7 +116,7 @@ object CacheManager {
     }
 
     private fun isRowEmpty(row: Row?): Boolean {
-        logger.debug("Проверка, пуста ли строка [CacheManager.kt] {isRowEmpty}")
+        DebugLogger.log(2, "CacheManager.kt", "isRowEmpty", "Проверка, пуста ли строка")
         val cell = row?.getCell(0)
         return cell == null || cell.cellType != CellType.NUMERIC
     }

@@ -17,36 +17,27 @@ repositories {
 dependencies {
     testImplementation(kotlin("test"))
 
-    // для kotlinx.coroutines.GlobalScope и .launch
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.6.4")
 
-    // для org.apache.poi.ss.usermodel.CellType и org.apache.poi.xssf.usermodel.XSSFColor
-    implementation("org.apache.poi:poi-ooxml:5.2.3")
-    implementation("org.apache.poi:poi:5.2.3")
+    implementation("org.apache.poi:poi-ooxml:5.2.3") {
+        exclude(group = "org.apache.logging.log4j")
+    }
+    implementation("org.apache.poi:poi:5.2.3") {
+        exclude(group = "org.apache.logging.log4j")
+    }
 
-    // для всех com.github.kotlintelegrambot.*: Bot, bot { … }, dispatch { … },
-    // entities.KeyboardReplyMarkup, KeyboardButton, ChatId, InlineKeyboardButton, InlineKeyboardMarkup
     implementation("com.github.kotlin-telegram-bot.kotlin-telegram-bot:telegram:6.2.0")
-    // DSL бота, entities (Bot, bot {…}, dispatch {…}), клавиатуры и т.д.
     implementation("io.github.kotlin-telegram-bot.kotlin-telegram-bot:telegram:6.2.0")
-    // или последняя на момент сейчас 6.3.0
-    // implementation("io.github.kotlin-telegram-bot.kotlin-telegram-bot:telegram:6.3.0")
-
-    // корутины
-    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.6.4")
-
-    // Apache POI для CellType и XSSFColor
-    implementation("org.apache.poi:poi-ooxml:5.2.3")
-
-    // OkHttp 3
     implementation("com.squareup.okhttp3:okhttp:4.10.0")
-
-    // org.json
     implementation("org.json:json:20210307")
-
-    //Логгер
     implementation("org.slf4j:slf4j-api:2.0.9")
     implementation("ch.qos.logback:logback-classic:1.4.11")
+
+    implementation("org.apache.logging.log4j:log4j-api:2.17.1")
+    implementation("org.apache.logging.log4j:log4j-core:2.17.1")
+
+    implementation("com.squareup.okhttp3:logging-interceptor:4.12.0")
+
 }
 
 tasks {
